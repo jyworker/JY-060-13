@@ -62,6 +62,7 @@ export class MultiPlayerSocket {
             'event' : "update_bot_num",
             'opponent_userid' : id,
             'num' : num,
+            'gameId' : this.store.state.game.gameId,
         }));
     }
  
@@ -83,7 +84,8 @@ export class MultiPlayerSocket {
             'direction' : d,
             'skillImg': img,
             'skillDamage': parseInt(damage),
-            'skillExtraSpeed': parseInt(extraSpeed)
+            'skillExtraSpeed': parseInt(extraSpeed),
+            'gameId' : this.store.state.game.gameId,
         }));
     }
 
@@ -112,7 +114,8 @@ export class MultiPlayerSocket {
             'event' : "set_direction",
             'userid' : id,
             'opponent_userid' : opponent_userid,
-            'direction' : direction
+            'direction' : direction,
+            'gameId' : this.store.state.game.gameId,
         }));
     }
 
@@ -134,7 +137,8 @@ export class MultiPlayerSocket {
             'userid' : id,
             'opponent_userid' : opponent_userid,
             'x' : x,
-            'y' : y
+            'y' : y,
+            'gameId' : this.store.state.game.gameId,
         }));
     }
 
@@ -153,7 +157,8 @@ export class MultiPlayerSocket {
             'event' : "set_img",
             'userid' : id,
             'opponent_userid' : opponent_userid,
-            'direction' : d
+            'direction' : d,
+            'gameId' : this.store.state.game.gameId,
         }));
     }
 
@@ -178,7 +183,8 @@ export class MultiPlayerSocket {
             'enemy_r' : r,
             'enemy_c': c,
             'enemy_init_where': init_where,
-            'direction': d
+            'direction': d,
+            'gameId' : this.store.state.game.gameId,
         }));
     }
     receice_set_enemy_direction(r, c, init_where, direction) {

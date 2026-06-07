@@ -56,9 +56,10 @@ public class AddRecordServiceImpl implements AddRecordService {
             userMapper.updateById(user);
         }
         
+        String replayUrl = map.get("replayUrl");
         Record record = new Record(
-                null, usernameA, usernameB,difficulty, 
-                mode, lose, changeRating,new Date()
+                null, usernameA, usernameB, difficulty,
+                mode, lose, changeRating, new Date(), replayUrl
         );
         recordMapper.insert(record);
         resp.put("errormessage", "success");

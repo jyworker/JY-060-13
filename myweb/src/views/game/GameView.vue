@@ -57,6 +57,7 @@ export default{
                         setOpImg(data.opskinId);
 
                         store.commit("updateWater_Wall_Map",data.water_wall_map);
+                        store.commit("updateGameId", data.gameId);
                         setTimeout(() => {
                             store.commit("updateStatus", "playing");
                         }, 2000)

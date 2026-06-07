@@ -48,6 +48,8 @@ public class GetRecordMessageServiceImpl implements GetRecordMessageService {
             SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
             String s= format.format(date.getTime());//注意这里返回的是string类型
             item.put("gameTime", s);
+            item.put("replayUrl", record.getReplayUrl());
+            item.put("recordId", record.getId());
             items.add(item);
         }
 

@@ -15,6 +15,8 @@ public class Players {
     private Integer enemy_number = 15;
     
     private boolean[] st = new boolean[3];
+    
+    private String gameId;
 
     public Players(User a, User b) {
         this.a = a;

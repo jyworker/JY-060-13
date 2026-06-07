@@ -23,5 +23,6 @@ public class Record {
     private Integer changeRating;
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "Asia/Shanghai")
     private Date gameTime;
+    private String replayUrl;
 
 }

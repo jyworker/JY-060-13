@@ -20,36 +20,74 @@ export default {
     setup() {
         const store = useStore();
         let xloser = "";
+        let replayUrl = "";
 
         if (store.state.game.loser === "win") {
             xloser = "玩家";
         } else {
             xloser = "机器人";
         }
-        
-        $.ajax({
-            url: "http://127.0.0.1:4000/api/add/record/",
-            type: "post",
-            headers : {
-                    Authorization: "Bearer " + store.state.user.token,
-            },
-            data: {
-                usernameA : store.state.user.username,
-                usernameB : store.state.game.opponent_username,
-                difficulty: store.state.game.difficulty,
-                mode : store.state.game.mode,
-                loser : xloser,
-                win_loser: store.state.game.loser
-            },
-            success(resp) {
-                    if (resp.errormessage === "success") {
-                        console.log(resp);
-                    } 
+
+        const finishReplayAndSaveRecord = () => {
+            const gameId = store.state.game.gameId;
+            const loser = store.state.game.loser;
+
+            if (gameId && store.state.game.mode === "muti") {
+                $.ajax({
+                    url: "http://127.0.0.1:4000/api/record/replay/finish/",
+                    type: "post",
+                    headers : {
+                            Authorization: "Bearer " + store.state.user.token,
+                    },
+                    data: {
+                        token: store.state.user.token,
+                        gameId: gameId,
+                        loser: loser
+                    },
+                    success(resp) {
+                        if (resp.error_message === "success") {
+                            replayUrl = resp.replayUrl;
+                            console.log("replay saved: " + replayUrl);
+                        }
+                        saveRecord(replayUrl);
+                    },
+                    error() {
+                        saveRecord("");
+                    }
+                });
+            } else {
+                saveRecord("");
+            }
+        };
+
+        const saveRecord = (replayUrl) => {
+            $.ajax({
+                url: "http://127.0.0.1:4000/api/add/record/",
+                type: "post",
+                headers : {
+                        Authorization: "Bearer " + store.state.user.token,
                 },
-                error(resp) {
-                    console.log(resp);
-                }
-        })
+                data: {
+                    usernameA : store.state.user.username,
+                    usernameB : store.state.game.opponent_username,
+                    difficulty: store.state.game.difficulty,
+                    mode : store.state.game.mode,
+                    loser : xloser,
+                    win_loser: store.state.game.loser,
+                    replayUrl: replayUrl
+                },
+                success(resp) {
+                        if (resp.errormessage === "success") {
+                            console.log(resp);
+                        } 
+                    },
+                    error(resp) {
+                        console.log(resp);
+                    }
+            });
+        };
+
+        finishReplayAndSaveRecord();
 
         const restart = () => {
             store.commit("updateStatus", "waiting");

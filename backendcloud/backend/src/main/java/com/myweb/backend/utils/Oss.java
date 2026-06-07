@@ -11,33 +11,46 @@ import java.util.Date;
 
 public class Oss {
 
+    private static final String ENDPOINT = "oss-cn-nanjing.aliyuncs.com";
+    private static final String ACCESS_KEY_ID = "System.getenv("OSS_ACCESS_KEY_ID")";
+    private static final String ACCESS_KEY_SECRET = "System.getenv("OSS_ACCESS_KEY_SECRET")";
+    private static final String BUCKET_NAME = "workimages-ly";
+    private static final String REPLAY_FOLDER = "replays/";
+
     public static String getFileUrl(MultipartFile fileupload) throws OSSException, ClientException, IOException {
-        // 获取文件后缀名
         String suffix =getSuffix(fileupload);
-        // 填自己的帐号信息
-        String endpoint = "oss-cn-nanjing.aliyuncs.com";
-        String accessKeyId = "System.getenv("OSS_ACCESS_KEY_ID")";
-        String accessKeySecret = "System.getenv("OSS_ACCESS_KEY_SECRET")";
-        // 创建OSSClient实例
-        OSSClient ossClient = new OSSClient(endpoint, accessKeyId, accessKeySecret);
-        // 文件桶
-        String bucketName = "workimages-ly";
-        // 文件名格式
+        OSSClient ossClient = new OSSClient(ENDPOINT, ACCESS_KEY_ID, ACCESS_KEY_SECRET);
         SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddhhmmss");
-        // 该桶中的文件key
-        String dateString = sdf.format(new Date()) + "."+suffix; // 20180322010634.jpg
-        // 上传文件
-        ossClient.putObject(bucketName, dateString, new ByteArrayInputStream(fileupload.getBytes()));
-        // 设置URL过期时间为100年，默认这里是int型，转换为long型即可
-
-
-        Date expiration = new Date(new Date().getTime() + 3600l * 1000 * 24 * 365 * 100);
-        // 生成URL
-        URL url = ossClient.generatePresignedUrl(bucketName, dateString, expiration);
+        String dateString = sdf.format(new Date()) + "."+suffix;
+        ossClient.putObject(BUCKET_NAME, dateString, new ByteArrayInputStream(fileupload.getBytes()));
+        Date expiration = new Date(new Date().getTime() + 3600L * 1000 * 24 * 365 * 100);
+        URL url = ossClient.generatePresignedUrl(BUCKET_NAME, dateString, expiration);
+        ossClient.shutdown();
         return url.toString();
     }
 
-    // 获取文 MultipartFile 文件后缀名工具
+    public static String uploadReplayData(byte[] data, String gameId) throws OSSException, ClientException {
+        OSSClient ossClient = new OSSClient(ENDPOINT, ACCESS_KEY_ID, ACCESS_KEY_SECRET);
+        String objectKey = REPLAY_FOLDER + gameId + ".gz";
+        ossClient.putObject(BUCKET_NAME, objectKey, new ByteArrayInputStream(data));
+        Date expiration = new Date(new Date().getTime() + 3600L * 1000 * 24 * 365 * 100);
+        URL url = ossClient.generatePresignedUrl(BUCKET_NAME, objectKey, expiration);
+        ossClient.shutdown();
+        return url.toString();
+    }
+
+    public static byte[] downloadReplayData(String objectKey) throws OSSException, ClientException, IOException {
+        OSSClient ossClient = new OSSClient(ENDPOINT, ACCESS_KEY_ID, ACCESS_KEY_SECRET);
+        try {
+            com.aliyun.oss.model.OSSObject ossObject = ossClient.getObject(BUCKET_NAME, objectKey);
+            try (java.io.InputStream inputStream = ossObject.getObjectContent()) {
+                return inputStream.readAllBytes();
+            }
+        } finally {
+            ossClient.shutdown();
+        }
+    }
+
     public static String getSuffix(MultipartFile fileupload){
         String originalFilename = fileupload.getOriginalFilename();
         String suffix = originalFilename.substring(originalFilename.lastIndexOf(".") + 1);

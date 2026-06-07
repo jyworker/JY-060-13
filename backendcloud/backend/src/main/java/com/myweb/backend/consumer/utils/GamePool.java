@@ -50,9 +50,21 @@ public class GamePool extends Thread{
         for (Players players : gamePlayers) {
             User a = players.getA();
             User b = players.getB();
+            String gameId = players.getGameId();
             for (int i = 0; i < 3; i ++ ) {
                 Integer number = random.nextInt(4);
                 send_A_B(number, a, b, i);
+                
+                if (gameId != null) {
+                    ReplaySampler sampler = com.myweb.backend.consumer.WebSocketServer.replaySamplers.get(gameId);
+                    if (sampler != null) {
+                        JSONObject frameData = new JSONObject();
+                        frameData.put("event", "set_bot_direction");
+                        frameData.put("set_where", i);
+                        frameData.put("direction", number);
+                        sampler.sample("set_bot_direction", frameData.toJSONString());
+                    }
+                }
             }
         }
     }
@@ -67,31 +79,52 @@ public class GamePool extends Thread{
     }
     private void random_event_props() {
         Random random = new Random();
-        JSONObject ans = new JSONObject();
-        int count = random.nextInt(2) + 2;
-        List<JSONObject> list = new ArrayList<>();
-        for (int i = 0; i < count; i ++) {
-            JSONObject resp = new JSONObject();
-            switch (i) {
-                case 0:
-                    resp.put("props", "KillAll");
-                    break;
-                case 1:
-                    resp.put("props", "RestoreHp");
-                    break;
-                case 2:
-                    resp.put("props", "AddTime");
-                    break;
+        for (Players players : gamePlayers) {
+            JSONObject ans = new JSONObject();
+            int count = random.nextInt(2) + 2;
+            List<JSONObject> list = new ArrayList<>();
+            for (int i = 0; i < count; i ++) {
+                JSONObject resp = new JSONObject();
+                switch (i) {
+                    case 0:
+                        resp.put("props", "KillAll");
+                        break;
+                    case 1:
+                        resp.put("props", "RestoreHp");
+                        break;
+                    case 2:
+                        resp.put("props", "AddTime");
+                        break;
+                }
+                int x = random.nextInt(9) + 2;
+                int y = random.nextInt(20) + 2;
+                resp.put("r", x);
+                resp.put("c", y);
+                list.add(resp);
             }
-            int x = random.nextInt(9) + 2;
-            int y = random.nextInt(20) + 2;
-            resp.put("r", x);
-            resp.put("c", y);
-            list.add(resp);
+            ans.put("event", "random_props");
+            ans.put("props", list);
+            send_event_to_players(ans, players);
+            
+            String gameId = players.getGameId();
+            if (gameId != null) {
+                ReplaySampler sampler = com.myweb.backend.consumer.WebSocketServer.replaySamplers.get(gameId);
+                if (sampler != null) {
+                    sampler.sample("random_props", ans.toJSONString());
+                }
+            }
         }
-        ans.put("event", "random_props");
-        ans.put("props", list);
-        sends_event(ans);
+    }
+    
+    private void send_event_to_players(JSONObject resp, Players players) {
+        User a = players.getA();
+        User b = players.getB();
+        if (com.myweb.backend.consumer.WebSocketServer.users.get(a.getId()) != null) {
+            com.myweb.backend.consumer.WebSocketServer.users.get(a.getId()).sendMessage(resp.toJSONString());
+        }
+        if (com.myweb.backend.consumer.WebSocketServer.users.get(b.getId()) != null) {
+            com.myweb.backend.consumer.WebSocketServer.users.get(b.getId()).sendMessage(resp.toJSONString());
+        }
     }
     private void sends_event(JSONObject resp) {
         for (Players players : gamePlayers) {

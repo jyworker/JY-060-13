@@ -15,6 +15,7 @@ export default {
     meB_HP : 0,
     opponent_msg: "",
     game_id: "",
+    gameId: "",
     
     difficulty: "", //simple, normal, hard
 
@@ -72,6 +73,9 @@ export default {
     },
     updateGameOverTime(state, game_over_time) {
       state.game_over_time = game_over_time;
+    },
+    updateGameId(state, gameId) {
+      state.gameId = gameId;
     }
 
   },
